@@ -903,6 +903,7 @@
     تغییر تعداد محصول
   */
   function changeQty(productId, amount) {
+        currentOrderId = null;
 
     const product =
       products.find(p => String(p.id) === String(productId));
