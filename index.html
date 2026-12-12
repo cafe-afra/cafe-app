@@ -3947,6 +3947,12 @@ const monthCategories =
   );
 }
 
+  const APP_DAY = todayKey();
+function reloadIfNewDay(){
+  if(!document.hidden && navigator.onLine && todayKey() !== APP_DAY) location.reload();
+}
+setInterval(reloadIfNewDay, 30000);
+document.addEventListener('visibilitychange', reloadIfNewDay);
 ReactDOM.createRoot(document.getElementById('root')).render(<App />);
 </script>
 </body>
