@@ -2890,7 +2890,7 @@ if(gk === APP_DAY) setTodayExpenses(next);
 else setViewExpenses(next);
 await storageSet('expenses:'+gk, JSON.stringify(next));
 }
-function persistToday(next){ return saveExpensesFor(todayKey(), next); }
+function persistToday(next){ return saveExpensesFor(APP_DAY, next); }
 function addIngredientExpense(){
 const ing = ingredients.find(i=>i.id===ingId);
 const qty = Number(ingQty), price = Number(ingPrice);
