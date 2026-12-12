@@ -1300,6 +1300,7 @@ function calcInvoiceTotals(invoice){
   }
 
   function removeFinalizedEntry(entry){
+        if(!window.confirm('این مورد حذف بشه؟')) return;
     if(entry.type==='settlement'){
       const nextDebtors = debtorsRef.current.map(d=> d.id===entry.debtorId ? {...d, balance: Math.round((d.balance+entry.price*entry.qty)*10)/10} : d);
       persistDebtors(nextDebtors);
