@@ -1054,7 +1054,7 @@ function calcInvoiceTotals(invoice){
   async function persistTodaySales(next){
     todaySalesRef.current = next;
     setTodaySales(next);
-    const ok = await storageSet('sales:' + todayKey(), JSON.stringify(next));
+    const ok = await storageSet('sales:' + APP_DAY, JSON.stringify(next));
     if(!ok) showToast('⚠️ ذخیره نشد، دوباره امتحان کن');
   }
   async function persistDebtors(next){
