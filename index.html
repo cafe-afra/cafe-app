@@ -2482,7 +2482,7 @@ function InventoryTab({ingredients, onSave, showToast}){
           </div>
           <div className="row" style={{marginTop:8, alignItems:'center'}}>
             <label style={{marginBottom:0,fontSize:12}}>قیمت هر {ing.unit}:</label>
-            <input type="number" value={ing.costPerUnit||0} onChange={e=>updateCostPerUnit(ing.id, e.target.value)} style={{marginBottom:0,width:80}} />
+                        <input type="number" step="any" inputMode="decimal" key={'cp'+ing.id+':'+ing.costPerUnit} defaultValue={ing.costPerUnit||0} onBlur={e=>{ if(Number(e.target.value)!==Number(ing.costPerUnit||0)) updateCostPerUnit(ing.id, e.target.value); }} style={{marginBottom:0,width:80}} />
             <span style={{fontSize:12,color:'var(--muted)'}}>تومان</span>
           </div>
           <div className="row" style={{marginTop:8}}>
