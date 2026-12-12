@@ -685,56 +685,33 @@ async function apiSet(key, value, baseUpdatedAt){
 
 // ارسال نوشته‌های ذخیره‌نشده
 async function flushQueue(){
-
-  let queue = getQueue();
-
-  if(queue.length===0) return;
-
-  const remaining = [];
-
-  for(const item of queue){
-
-    // این کلید در حال ذخیره‌ی مستقیم است؛
-    // فعلاً دست نمی‌زنیم تا دو write با هم تداخل نکنند.
-    if(pendingStorageWrites.has(item.key)){
-      remaining.push(item);
-      continue;
-    }
-
+  for(const item of getQueue()){
+    if(pendingStorageWrites.has(item.key)) continue;
+    const seq = storageWriteSeq[item.key] || 0;
     try{
-
       pendingStorageWrites.add(item.key);
-
-      const result = await apiSet(item.key,item.value);
-
-      // مقدار محلی همان چیزی است که واقعاً ارسال کردیم
-      lsSet(item.key,item.value);
-
-      // اگر API زمان سرور را برگرداند، همان را نگه می‌داریم
-      const serverUpdatedAt =
-        result && Number(result.updatedAt)
-          ? Number(result.updatedAt)
-          : Date.now();
-
-      lsSetMeta(item.key,{
-        updatedAt:serverUpdatedAt
-      });
-
+      let value = item.value;
+      // فروش و هزینه: قبل از ارسال، با لیست سرور ادغام می‌شود
+      if(/^(sales|expenses):/.test(item.key)){
+        const remote = await apiGet(item.key);
+        const onServer = JSON.parse(remote.value || '[]');
+        const mine = JSON.parse(item.value);
+        const myIds = new Set(mine.map(x=>x.id));
+        value = JSON.stringify([...onServer.filter(x=>!myIds.has(x.id)), ...mine]);
+      }
+      const result = await apiSet(item.key, value);
+      setQueue(getQueue().filter(q=>!(q.key===item.key && q.value===item.value)));
+      if((storageWriteSeq[item.key]||0) === seq){
+        lsSet(item.key, value);
+        lsSetMeta(item.key, {updatedAt: Number(result && result.updatedAt) || Date.now()});
+      }
     }catch(e){
-
-      remaining.push(item);
-
+      // هنوز آفلاین است؛ در صف می‌ماند
     }finally{
-
       pendingStorageWrites.delete(item.key);
-
     }
   }
-
-  setQueue(remaining);
 }
-
-
 // گرفتن اطلاعات
 async function storageGet(key){
 
