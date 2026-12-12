@@ -2886,7 +2886,7 @@ setViewLoading(false);
 return ()=>{ cancelled = true; };
 }, [selGregKey, isSelToday, todayExpenses, todaySales]);
 async function saveExpensesFor(gk, next){
-if(gk === todayKey()) setTodayExpenses(next);
+if(gk === APP_DAY) setTodayExpenses(next);
 else setViewExpenses(next);
 await storageSet('expenses:'+gk, JSON.stringify(next));
 }
